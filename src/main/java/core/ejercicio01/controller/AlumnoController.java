@@ -45,17 +45,20 @@ public class AlumnoController {
         return alumnoService.update(alumnoDB);
     }
 
-
     @PatchMapping("/{id}/{field}")
     public Alumno patchAlumno(
             @PathVariable Long id,
             @PathVariable String field,
             @RequestBody Map<String, Object> body) {
 
-        String newValue = body.get("value").toString();
+        Object raw = body.get("value");
+        if (raw == null) {
+            throw new IllegalArgumentException("The JSON body must contain a 'value' field.");
+        }
+
+        String newValue = raw.toString();
         return alumnoService.updateField(id, field, newValue);
     }
-
 
 
     // DELETE
