@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/Alumnos")
+@RequestMapping("/api/alumnos")
 public class AlumnoController {
 
     @Autowired
@@ -31,17 +31,32 @@ public class AlumnoController {
 
     // PUT (update all fields)
     @PutMapping("/{id}")
-    public Alumno updateAlumno(@PathVariable Long id, @RequestBody Alumno Alumno) {
-        Alumno alumnoUpdate = alumnoService.findById(id);
-        return alumnoService.update(alumnoUpdate);
+    public Alumno updateAlumno(@PathVariable Long id, @RequestBody Alumno alumno) {
+        Alumno alumnoDB = alumnoService.findById(id);
+
+        alumnoDB.setNombre(alumno.getNombre());
+        alumnoDB.setApellidoPaterno(alumno.getApellidoPaterno());
+        alumnoDB.setApellidoMaterno(alumno.getApellidoMaterno());
+        alumnoDB.setCorreo(alumno.getCorreo());
+        alumnoDB.setEdad(alumno.getEdad());
+        alumnoDB.setTelefono(alumno.getTelefono());
+
+
+        return alumnoService.update(alumnoDB);
     }
 
-    // PATCH (update selected fields)
-    @PatchMapping("/{id}")
-    public Alumno patchAlumno(@PathVariable Long id, @PathVariable String field, @RequestBody Alumno alumno) {
-        Alumno updated = alumnoService.updateField(id, field, alumno.toString());
-        return updated;
+
+    @PatchMapping("/{id}/{field}")
+    public Alumno patchAlumno(
+            @PathVariable Long id,
+            @PathVariable String field,
+            @RequestBody Map<String, Object> body) {
+
+        String newValue = body.get("value").toString();
+        return alumnoService.updateField(id, field, newValue);
     }
+
+
 
     // DELETE
     @DeleteMapping("/{id}")
