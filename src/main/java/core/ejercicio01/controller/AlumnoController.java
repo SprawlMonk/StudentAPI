@@ -3,9 +3,12 @@ package core.ejercicio01.controller;
 import core.ejercicio01.model.Alumno;
 import core.ejercicio01.service.AlumnoService;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Map;
@@ -31,7 +34,7 @@ public class AlumnoController {
 
     // PUT (update all fields)
     @PutMapping("/{id}")
-    public Alumno updateAlumno(@PathVariable Long id, @RequestBody Alumno alumno) {
+    public Alumno updateAlumno(@PathVariable Long id, @Valid @RequestBody Alumno alumno) {
         Alumno alumnoDB = alumnoService.findById(id);
 
         alumnoDB.setNombre(alumno.getNombre());
@@ -53,7 +56,7 @@ public class AlumnoController {
 
         Object raw = body.get("value");
         if (raw == null) {
-            throw new IllegalArgumentException("The JSON body must contain a 'value' field.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The JSON body must contain a 'value' field.");
         }
 
         String newValue = raw.toString();
@@ -69,7 +72,7 @@ public class AlumnoController {
 
     // POST (JSON or XML)
     @PostMapping(consumes = { MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE })
-    public Alumno createStudent(@RequestBody Alumno alumno) {
+    public Alumno createStudent(@Valid @RequestBody Alumno alumno) {
         return alumnoService.create(alumno);
     }
 }
